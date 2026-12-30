@@ -1,0 +1,1 @@
+{"description":"Demo app with small lint errors planted on purpose for the PipeFix CI/CD auto-fix bot","devDependencies":{"eslint":"^9.0.0"},"name":"pipefix-demo","scripts":{"build":"node --check src/app.js && node --check src/calc.js","lint":"eslint src test","start":"node src/app.js","test":"node --test test/calc.test.js"},"type":"commonjs","version":"1.0.0"}
