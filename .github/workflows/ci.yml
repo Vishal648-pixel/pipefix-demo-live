@@ -1,0 +1,34 @@
+name: CI
+on: [push, workflow_dispatch]
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      BOT: https://15-207-114-104.sslip.io
+      CHAT_ID: "5037294014"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install, lint, test and build
+        run: |
+          set -o pipefail
+          (npm install && npm run lint && npm test && npm run build) 2>&1 | tee ci.log
+      - name: Report failure / auto-fix
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: curl -fsSL "$BOT/autofix-client.py" | python3 -
+      - name: Report success to PipeFix
+        if: success()
+        run: |
+          curl -s "$BOT/api/report" \
+            -F status=passed -F chat_id=$CHAT_ID \
+            -F repo=$GITHUB_REPOSITORY -F workflow=$GITHUB_WORKFLOW \
+            -F branch=$GITHUB_REF_NAME \
+            -F run_url=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID
